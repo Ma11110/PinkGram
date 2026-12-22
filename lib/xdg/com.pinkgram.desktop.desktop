@@ -1,0 +1,22 @@
+[Desktop Entry]
+Name=PinkGram Desktop
+Comment=Desktop version of PinkGram - ToS breaking Telegram client
+TryExec=PinkGram
+Exec=env DESKTOPINTEGRATION=1 PinkGram -- %U
+Icon=com.pinkgram.desktop
+Terminal=false
+StartupWMClass=PinkGram
+Type=Application
+Categories=Chat;Network;InstantMessaging;Qt;
+MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;x-scheme-handler/ton;
+Keywords=tg;chat;im;messaging;messenger;sms;telegram;tdesktop;
+Actions=quit;
+DBusActivatable=true
+SingleMainWindow=true
+X-GNOME-UsesNotifications=true
+X-GNOME-SingleWindow=true
+
+[Desktop Action quit]
+Exec=PinkGram -quit
+Name=Quit PinkGram
+Icon=application-exit
