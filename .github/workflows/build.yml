@@ -1,7 +1,7 @@
 name: Build PinkGram Windows
 
 on:
-  workflow_dispatch: # يسمح لك بتشغيل البناء يدوياً من تبويب Actions
+  workflow_dispatch:
 
 jobs:
   build:
