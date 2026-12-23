@@ -1,1 +1,49 @@
+name: Build PinkGram Windows
 
+on:
+  workflow_dispatch: # يسمح لك بتشغيل البناء يدوياً من تبويب Actions
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare dependencies
+        shell: cmd
+        run: |
+          cd Telegram\build\prepare
+          win.bat
+
+      - name: Configure PinkGram with Secrets
+        shell: cmd
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+        run: |
+          python Telegram\build\configure.py x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH%
+
+      - name: Build PinkGram Release
+        shell: cmd
+        run: |
+          cd out
+          cmake --build . --config Release --target Telegram
+
+      - name: Upload PinkGram.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: PinkGram-Windows
+          path: out/Release/PinkGram.exe
