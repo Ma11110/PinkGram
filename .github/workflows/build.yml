@@ -1,3 +1,4 @@
+
 name: Build PinkGram Windows
 
 on:
@@ -6,16 +7,26 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Setup MSVC
+      # Use the MSVC version required by PinkGram
+      - name: Setup MSVC 14.44
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+          toolset: '14.44'
+
+      # Verify compiler version
+      - name: Verify MSVC
+        shell: cmd
+        run: |
+          where cl
+          cl
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -47,3 +58,4 @@ jobs:
         with:
           name: PinkGram-Windows
           path: out/Release/PinkGram.exe
+          if-no-files-found: error
