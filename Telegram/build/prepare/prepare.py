@@ -2052,6 +2052,10 @@ stage('tmarkdown', """
 # revisions ride in the version for that, and the counter in front of them
 # flushes a cache whose generated source the CI prune had already deleted.
 # The wallet-engine patch rewrites those sources, so it is a dependency here.
+# wallet-engine pins serde exactly, and that release has been yanked from
+# crates.io. Cargo accepts a yanked version only when a lockfile already names
+# it, so its lockfile seeds ours, and it is added first: any other add would
+# drop the not yet used entries from the lockfile.
 stage('tdesktop_rust', """
 version: 3.""" + tlottieRevision + '.' + walletEngineRevision + '.' + tinyasrRevision + '.' + tinylidRevision + '.' + tmathRevision + '.' + tmarkdownRevision + """
 depends:patches/wallet-engine.patch
@@ -2080,8 +2084,9 @@ win:
     echo pub use ::tinylid;>> src\\lib.rs
     echo pub use ::tmath_c;>> src\\lib.rs
     echo pub use ::tmarkdown_c;>> src\\lib.rs
-    cargo add --path ..\\tlottie --features c-api
+    copy ..\\wallet-engine\\Cargo.lock Cargo.lock
     cargo add --path ..\\wallet-engine
+    cargo add --path ..\\tlottie --features c-api
     cargo add --path ..\\tinyasr --features c-api
     cargo add --path ..\\tinylid --features c-api
     cargo add --path ..\\tmath\\ffi
@@ -2121,8 +2126,9 @@ mac:
     cargo new --lib --vcs none tdesktop_rust
     cd tdesktop_rust
     printf 'pub use ::tlottie;\\npub use ::wallet_engine;\\npub use ::tinyasr;\\npub use ::tinylid;\\npub use ::tmath_c;\\npub use ::tmarkdown_c;\\n' > src/lib.rs
-    cargo add --path ../tlottie --features c-api
+    cp ../wallet-engine/Cargo.lock Cargo.lock
     cargo add --path ../wallet-engine
+    cargo add --path ../tlottie --features c-api
     cargo add --path ../tinyasr --features c-api
     cargo add --path ../tinylid --features c-api
     cargo add --path ../tmath/ffi
@@ -2166,3 +2172,4 @@ if win:
     subprocess.run('chcp ' + currentCodePage + ' > nul', shell=True, env=modifiedEnv)
 else:
     runStages()
+    
