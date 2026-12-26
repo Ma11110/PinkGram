@@ -13,6 +13,14 @@ jobs:
         with:
           submodules: recursive
 
+      # More virtual memory for the large precompiled headers
+      - name: Increase page file
+        uses: al-cheb/configure-pagefile-action@v1.5
+        with:
+          minimum-size: 16GB
+          maximum-size: 32GB
+          disk-root: "C:"
+
       # breakpad needs ATL (atlbase.h) for the 14.44 toolset
       - name: Install ATL for MSVC 14.44
         shell: pwsh
@@ -61,7 +69,7 @@ jobs:
         shell: cmd
         run: |
           cd out
-          cmake --build . --config Release --target Telegram
+          cmake --build . --config Release --target Telegram -- /m:1 /p:CL_MPCount=2
 
       - name: Upload PinkGram.exe
         uses: actions/upload-artifact@v4
